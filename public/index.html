@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff9f2">
+  <title>The Christmas Cookie Club</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Explora&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="site-nav">
+      <a class="wordmark" href="#home">The Christmas Cookie Club</a>
+      <nav aria-label="Main navigation">
+        <a href="#pickup">Book a pickup</a>
+        <a href="#admin" id="admin-link">Admin</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div id="public-view">
+      <section id="home" class="hero" aria-labelledby="site-title">
+        <div class="gift-tag">
+          <span class="tag-hole" aria-hidden="true"></span>
+          <p class="tag-date">December 2026</p>
+          <h1 id="site-title"><span>The Christmas</span><span>Cookie Club</span></h1>
+          <p class="hero-note">I’m baking Christmas cookies for friends. Come pick up a box!</p>
+          <a class="primary" href="#pickup">Book a cookie pickup</a>
+        </div>
+      </section>
+
+      <section id="pickup" class="pickup" aria-labelledby="pickup-title">
+        <div id="reservation">
+          <header class="section-title">
+            <h2 id="pickup-title">Pick up your cookies</h2>
+            <p>Choose a 15-minute window. All times are Eastern.</p>
+          </header>
+          <div class="schedule">
+            <div class="calendar-card">
+              <div class="calendar-head">
+                <button id="prev" type="button" aria-label="Previous month">‹</button>
+                <strong id="month-title" aria-live="polite"></strong>
+                <button id="next" type="button" aria-label="Next month">›</button>
+              </div>
+              <div class="weekdays" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+              <div id="calendar" class="calendar" aria-label="Pickup dates"></div>
+            </div>
+            <div class="time-card">
+              <h3>Available times</h3>
+              <p id="selected-date" aria-live="polite"></p>
+              <div id="times" class="times" aria-label="Available times"></div>
+            </div>
+          </div>
+
+          <form id="booking-form">
+            <div class="booking-fields">
+              <label>Your name
+                <input id="guest-name" required minlength="2" maxlength="80" autocomplete="name">
+              </label>
+              <label>Pickup notes <span class="optional">(optional)</span>
+                <textarea id="notes" rows="2" maxlength="500"></textarea>
+              </label>
+            </div>
+            <button class="primary" id="book-button" type="submit" disabled>Reserve my pickup</button>
+          </form>
+          <p id="friend-message" class="message" role="status"></p>
+          <button id="retry-slots" type="button" hidden>Reload pickup times</button>
+        </div>
+        <div id="confirmation" class="confirmation" hidden>
+          <h2 id="confirmation-title" tabindex="-1">See you soon!</h2>
+          <p id="confirmed-time"></p>
+          <button id="book-again" type="button">Back to pickup times</button>
+        </div>
+      </section>
+      <div class="village" aria-hidden="true"></div>
+    </div>
+
+    <section id="admin" class="admin" aria-labelledby="admin-title" hidden>
+      <header class="section-title">
+        <h2 id="admin-title" tabindex="-1">Pickup dashboard</h2>
+      </header>
+      <form id="login-form" class="paper login">
+        <label>Admin password
+          <input id="password" type="password" required maxlength="128" autocomplete="current-password">
+        </label>
+        <button class="primary" type="submit">Sign in</button>
+      </form>
+      <p id="admin-message" class="message" role="status"></p>
+      <div id="dashboard" hidden>
+        <div class="dashboard-head">
+          <p id="booking-count"></p>
+          <button id="logout" type="button">Sign out</button>
+        </div>
+        <section class="paper admin-section" aria-labelledby="availability-title">
+          <h3 id="availability-title">Edit availability</h3>
+          <p>Open or close a range of 15-minute windows in Eastern time. Existing reservations stay booked.</p>
+          <form id="availability-form">
+            <label>Date <input id="availability-date" type="date" required></label>
+            <label>Start <input id="availability-start" type="time" step="900" required></label>
+            <label>End <input id="availability-end" type="time" step="900" required></label>
+            <div class="availability-actions">
+              <button type="submit" class="primary" value="open">Open times</button>
+              <button type="submit" value="close">Close times</button>
+            </div>
+          </form>
+          <label class="day-select" for="slot-day">View individual times</label>
+          <select id="slot-day"></select>
+          <div id="admin-slots" class="admin-slots"></div>
+        </section>
+        <section class="paper admin-section" aria-labelledby="bookings-title">
+          <h3 id="bookings-title">Reservations</h3>
+          <div id="bookings"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <a class="wordmark" href="#home">The Christmas Cookie Club</a>
+  </footer>
+</body>
+</html>
