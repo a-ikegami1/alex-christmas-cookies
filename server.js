@@ -41,4 +41,4 @@ createServer(async (req, res) => {
   } catch {
     res.writeHead(500).end('Couldn’t open this page.');
   }
-}).listen(port, '127.0.0.1', () => console.log(`Christmas Cookie Club at ${origin}`));
+}).listen(port, '127.0.0.1', () => console.log(`Alex’s Christmas Cookie Club at ${origin}`));

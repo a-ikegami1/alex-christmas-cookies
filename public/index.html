@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fff9f2">
-  <title>The Christmas Cookie Club</title>
+  <title>Alex’s Christmas Cookie Club</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Explora&display=swap" rel="stylesheet">
@@ -15,10 +15,11 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="site-nav">
-      <a class="wordmark" href="#home">The Christmas Cookie Club</a>
+      <a class="wordmark" href="#home">Alex’s Christmas Cookie Club</a>
       <nav aria-label="Main navigation">
-        <a href="#pickup">Book a pickup</a>
+        <a href="#delivery">Book a delivery</a>
         <a href="#admin" id="admin-link">Admin</a>
+        <button id="help-button" class="help-button" type="button" aria-label="Delivery help" aria-haspopup="dialog" aria-controls="help-dialog">?</button>
       </nav>
     </div>
   </header>
@@ -28,17 +29,17 @@
         <div class="gift-tag">
           <span class="tag-hole" aria-hidden="true"></span>
           <p class="tag-date">December 2026</p>
-          <h1 id="site-title"><span>The Christmas</span><span>Cookie Club</span></h1>
-          <p class="hero-note">I’m baking Christmas cookies for friends. Come pick up a box!</p>
-          <a class="primary" href="#pickup">Book a cookie pickup</a>
+          <h1 id="site-title"><span class="host-name">Alex’s</span> <span>Christmas</span> <span>Cookie Club</span></h1>
+          <p class="hero-note">I’m baking Christmas cookies for friends. I’ll bring a box to your door!</p>
+          <a class="primary" href="#delivery">Book a cookie delivery</a>
         </div>
       </section>
 
-      <section id="pickup" class="pickup" aria-labelledby="pickup-title">
+      <section id="delivery" class="delivery" aria-labelledby="delivery-title">
         <div id="reservation">
           <header class="section-title">
-            <h2 id="pickup-title">Pick up your cookies</h2>
-            <p>Choose a 15-minute window. All times are Eastern.</p>
+            <h2 id="delivery-title" tabindex="-1">Book your cookie delivery</h2>
+            <p>Choose a 15-minute window for me to drop off your cookies. All times are Eastern.</p>
           </header>
           <div class="schedule">
             <div class="calendar-card">
@@ -48,7 +49,7 @@
                 <button id="next" type="button" aria-label="Next month">›</button>
               </div>
               <div class="weekdays" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
-              <div id="calendar" class="calendar" aria-label="Pickup dates"></div>
+              <div id="calendar" class="calendar" aria-label="Delivery dates"></div>
             </div>
             <div class="time-card">
               <h3>Available times</h3>
@@ -62,19 +63,17 @@
               <label>Your name
                 <input id="guest-name" required minlength="2" maxlength="80" autocomplete="name">
               </label>
-              <label>Pickup notes <span class="optional">(optional)</span>
+              <label>Delivery address or location
+                <input id="delivery-address" required minlength="3" maxlength="240" autocomplete="street-address">
+              </label>
+              <label class="delivery-notes">Delivery notes <span class="optional">(optional)</span>
                 <textarea id="notes" rows="2" maxlength="500"></textarea>
               </label>
             </div>
-            <button class="primary" id="book-button" type="submit" disabled>Reserve my pickup</button>
+            <button class="primary" id="book-button" type="submit" disabled>Reserve my delivery</button>
           </form>
           <p id="friend-message" class="message" role="status"></p>
-          <button id="retry-slots" type="button" hidden>Reload pickup times</button>
-        </div>
-        <div id="confirmation" class="confirmation" hidden>
-          <h2 id="confirmation-title" tabindex="-1">See you soon!</h2>
-          <p id="confirmed-time"></p>
-          <button id="book-again" type="button">Back to pickup times</button>
+          <button id="retry-slots" type="button" hidden>Reload delivery times</button>
         </div>
       </section>
       <div class="village" aria-hidden="true"></div>
@@ -82,7 +81,7 @@
 
     <section id="admin" class="admin" aria-labelledby="admin-title" hidden>
       <header class="section-title">
-        <h2 id="admin-title" tabindex="-1">Pickup dashboard</h2>
+        <h2 id="admin-title" tabindex="-1">Delivery dashboard</h2>
       </header>
       <form id="login-form" class="paper login">
         <label>Admin password
@@ -119,8 +118,39 @@
       </div>
     </section>
   </main>
+  <dialog id="help-dialog" class="paper help-dialog" aria-labelledby="help-title">
+    <h2 id="help-title">How to book a delivery</h2>
+    <div id="delivery-help">
+      <ol>
+        <li>Pick a highlighted date on the calendar.</li>
+        <li>Choose an available 15-minute window. Times are shown in Eastern time.</li>
+        <li>Enter your name and the address or location where Alex should drop off your cookies. Add a note if Alex needs directions.</li>
+        <li>Click <strong>Reserve my delivery</strong>. The confirmation shows when Alex will drop off your cookies.</li>
+      </ol>
+    </div>
+    <div id="admin-help" hidden>
+      <p>Sign in with the admin password. The dashboard uses Eastern time.</p>
+      <ul>
+        <li>Under <strong>Edit availability</strong>, choose a date and start and end times on the quarter hour. Click <strong>Open times</strong> or <strong>Close times</strong>.</li>
+        <li>Use <strong>View individual times</strong> to open or close one window. Closing times keeps existing reservations.</li>
+        <li>Under <strong>Reservations</strong>, see who booked and choose <strong>Mark delivered</strong> or <strong>Cancel reservation</strong>. Canceling frees up the window if it’s still open and in the future.</li>
+      </ul>
+    </div>
+    <form method="dialog">
+      <button class="primary" type="submit" autofocus>Close</button>
+    </form>
+  </dialog>
+  <dialog id="confirmation" class="paper confirmation" aria-labelledby="confirmation-title" aria-describedby="confirmed-time confirmed-address">
+    <div class="confirmation-seal" aria-hidden="true">♥</div>
+    <h2 id="confirmation-title">I can't wait to see you! :D</h2>
+    <p id="confirmed-time"></p>
+    <p id="confirmed-address"></p>
+    <form method="dialog">
+      <button class="primary" type="submit" autofocus>Done</button>
+    </form>
+  </dialog>
   <footer class="site-footer">
-    <a class="wordmark" href="#home">The Christmas Cookie Club</a>
+    <a class="wordmark" href="#home">Alex’s Christmas Cookie Club</a>
   </footer>
 </body>
 </html>

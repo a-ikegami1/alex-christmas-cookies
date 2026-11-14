@@ -19,7 +19,7 @@ create table if not exists public.bookings (
   created_at timestamptz not null default now()
 );
 
--- Keep any addresses already on file.
+-- Keep addresses already on file and allow legacy bookings without one.
 alter table public.bookings alter column location set default '';
 alter table public.bookings drop constraint if exists bookings_location_check;
 create index if not exists bookings_created_idx on public.bookings(created_at);
@@ -62,16 +62,21 @@ language sql stable security definer set search_path = '' as $$
   order by s.starts_at;
 $$;
 
-drop function if exists public.book_cookie_slot(bigint,text,text,text);
-create or replace function public.book_cookie_slot(p_slot_id bigint, p_name text, p_notes text default '')
+create or replace function public.book_cookie_delivery(
+  p_slot_id bigint, p_name text, p_location text, p_notes text default ''
+)
 returns void language plpgsql security definer set search_path = '' as $$
 declare
   v_name text := trim(coalesce(p_name, ''));
+  v_location text := btrim(coalesce(p_location, ''), E' \t\r\n');
   v_notes text := trim(coalesce(p_notes, ''));
   v_start timestamptz;
 begin
   if char_length(v_name) not between 2 and 80 or char_length(v_notes) > 500 then
-    raise exception 'Check your name and pickup notes.' using errcode = '22023';
+    raise exception 'Check your name and delivery notes.' using errcode = '22023';
+  end if;
+  if char_length(v_location) not between 3 and 240 then
+    raise exception 'Enter a delivery address or location.' using errcode = '22023';
   end if;
 
   select starts_at into v_start from public.slots
@@ -93,8 +98,8 @@ begin
     raise exception 'There are already three recent bookings under that name.' using errcode = 'P0001';
   end if;
 
-  insert into public.bookings(slot_id, guest_name, notes)
-  values (p_slot_id, v_name, v_notes);
+  insert into public.bookings(slot_id, guest_name, location, notes)
+  values (p_slot_id, v_name, v_location, v_notes);
 end;
 $$;
 
@@ -197,16 +202,19 @@ end;
 $$;
 
 revoke execute on function public.is_cookie_admin(), public.available_cookie_slots(),
-  public.book_cookie_slot(bigint,text,text), public.cookie_admin_overview(),
+  public.book_cookie_delivery(bigint,text,text,text), public.cookie_admin_overview(),
   public.set_cookie_availability(date,time,time,boolean), public.set_cookie_slot(bigint,boolean),
   public.manage_cookie_booking(bigint,text)
 from public, anon, authenticated;
-grant execute on function public.available_cookie_slots(), public.book_cookie_slot(bigint,text,text)
+grant execute on function public.available_cookie_slots(), public.book_cookie_delivery(bigint,text,text,text)
 to anon, authenticated;
 grant execute on function public.cookie_admin_overview(),
   public.set_cookie_availability(date,time,time,boolean), public.set_cookie_slot(bigint,boolean),
   public.manage_cookie_booking(bigint,text)
 to authenticated;
+
+-- Remove the original delivery overload if upgrading from the first release.
+drop function if exists public.book_cookie_slot(bigint,text,text,text);
 
 -- Re-running this keeps any slots the admin has closed.
 insert into public.slots (starts_at)

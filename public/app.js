@@ -118,8 +118,8 @@ function renderTimes(resetScroll = false) {
     return cell;
   });
   if (!cells.length) {
-    const text = slotError ? 'Pickup times are unavailable right now.'
-      : slots.length ? 'Choose an available date on the calendar.' : 'There are no pickup times available right now.';
+    const text = slotError ? 'Delivery times are unavailable right now.'
+      : slots.length ? 'Choose an available date on the calendar.' : 'There are no delivery times available right now.';
     cells.push(element('p', text));
   }
   times.replaceChildren(...cells);
@@ -155,17 +155,21 @@ $('booking-form').onsubmit = async event => {
   event.preventDefault();
   if (!selectedSlot || submitting) return;
   const slot = selectedSlot;
+  const address = $('delivery-address').value.trim();
   submitting = true;
   $('book-button').disabled = true;
-  message('friend-message', 'Saving your pickup…');
+  message('friend-message', 'Booking your delivery…');
   try {
-    await api('book', { slot: slot.id, name: $('guest-name').value, notes: $('notes').value });
+    await api('book', { slot: slot.id, name: $('guest-name').value, address, notes: $('notes').value });
     $('booking-form').reset();
     selectedSlot = undefined;
-    message('confirmed-time', `Your cookies are reserved for ${longDate(dayOf(slot))}, ${timeRange(slot)} Eastern.`);
-    $('reservation').hidden = true;
-    $('confirmation').hidden = false;
-    $('confirmation-title').focus();
+    message('friend-message', 'Delivery booked.');
+    message('confirmed-time', `I’ll drop off your cookies on ${longDate(dayOf(slot))}, ${timeRange(slot)} Eastern.`);
+    message('confirmed-address', address);
+    if (!$('public-view').hidden) {
+      $('help-dialog').close();
+      $('confirmation').showModal();
+    }
     await loadSlots();
   } catch (error) {
     message('friend-message', error.message);
@@ -175,12 +179,7 @@ $('booking-form').onsubmit = async event => {
     $('book-button').disabled = !selectedSlot;
   }
 };
-$('book-again').onclick = () => {
-  $('confirmation').hidden = true;
-  $('reservation').hidden = false;
-  message('friend-message');
-  $('prev').focus();
-};
+$('confirmation').addEventListener('close', () => $('delivery-title').focus());
 
 function renderAdmin() {
   $('login-form').hidden = Boolean(adminData) || adminLoading;
@@ -194,7 +193,7 @@ function renderAdmin() {
   }
   const { bookings, slots: adminSlots } = adminData;
   const completed = bookings.filter(booking => booking.status === 'delivered').length;
-  message('booking-count', `${bookings.length} ${bookings.length === 1 ? 'reservation' : 'reservations'} · ${completed} picked up`);
+  message('booking-count', `${bookings.length} ${bookings.length === 1 ? 'reservation' : 'reservations'} · ${completed} delivered`);
 
   const daySelect = $('slot-day');
   const days = [...new Set(adminSlots.map(dayOf))];
@@ -220,20 +219,20 @@ function renderAdminSlots() {
     control.disabled = booked.has(slot.id);
     return control;
   });
-  $('admin-slots').replaceChildren(...(nodes.length ? nodes : [element('p', 'Open a time range to add pickup windows.')]));
+  $('admin-slots').replaceChildren(...(nodes.length ? nodes : [element('p', 'Open a time range to add delivery windows.')]));
 }
 
 function bookingCard(booking) {
   const card = element('article', undefined, 'booking');
   card.append(element('strong', booking.guest_name));
   card.append(element('p', `${longDate(dayOf(booking))} · ${timeRange(booking)} Eastern`));
-  if (booking.location) card.append(element('p', booking.location));
+  card.append(element('p', booking.location || 'No delivery address on file.'));
   if (booking.notes) card.append(element('p', booking.notes));
   const completed = booking.status === 'delivered';
   const actions = element('div', undefined, 'booking-actions');
-  const complete = button(completed ? 'Undo pickup' : 'Mark picked up', () =>
+  const complete = button(completed ? 'Undo delivery' : 'Mark delivered', () =>
     runAdminAction('booking', { booking: booking.id, change: completed ? 'undo' : 'complete' },
-      completed ? 'Pickup marked as pending.' : 'Marked as picked up.', complete));
+      completed ? 'Delivery marked as pending.' : 'Marked as delivered.', complete));
   const cancel = button('Cancel reservation', () => {
     if (confirm(`Cancel the reservation for ${booking.guest_name}?`)) {
       runAdminAction('booking', { booking: booking.id, change: 'cancel' }, 'Reservation canceled.', cancel);
@@ -330,12 +329,19 @@ $('availability-form').onsubmit = event => {
     start: $('availability-start').value,
     end: $('availability-end').value,
     open
-  }, open ? 'Pickup times opened.' : 'Pickup times closed.', event.submitter);
+  }, open ? 'Delivery times opened.' : 'Delivery times closed.', event.submitter);
 };
 $('slot-day').onchange = renderAdminSlots;
 
+const helpDialog = $('help-dialog');
+$('help-button').onclick = () => helpDialog.showModal();
+
 function route() {
   const admin = location.hash === '#admin';
+  $('help-button').setAttribute('aria-label', admin ? 'Admin help' : 'Delivery help');
+  message('help-title', admin ? 'How to use the delivery dashboard' : 'How to book a delivery');
+  $('delivery-help').hidden = admin;
+  $('admin-help').hidden = !admin;
   $('admin').hidden = !admin;
   $('public-view').hidden = admin;
   if (admin) {
@@ -345,12 +351,13 @@ function route() {
     $('admin-title').focus({ preventScroll: true });
   } else {
     $('admin-link').removeAttribute('aria-current');
-    if (location.hash === '#pickup' || location.hash === '#home') $(location.hash.slice(1)).scrollIntoView();
+    if (['#delivery', '#pickup'].includes(location.hash)) $('delivery').scrollIntoView();
+    if (location.hash === '#home') $('home').scrollIntoView();
   }
 }
 
 window.addEventListener('hashchange', route);
 route();
 renderCalendar();
-$('times').textContent = 'Loading pickup times…';
+$('times').textContent = 'Loading delivery times…';
 loadSlots({ initial: true });

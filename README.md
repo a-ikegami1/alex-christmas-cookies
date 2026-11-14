@@ -1,11 +1,11 @@
-# The Christmas Cookie Club
+# Alex’s Christmas Cookie Club
 
-Friends can reserve one 15-minute pickup window per slot. The password-only admin page shows reservations and lets the host change pickup times, cancel a reservation, or mark it picked up.
+Friends can reserve a 15-minute window for Alex to drop off cookies. They enter a delivery address or location when they book. The password-only admin dashboard shows each reservation and lets Alex change availability, cancel a reservation, or mark it delivered.
 
 ## Set up Supabase
 
 1. Open the [SQL Editor](https://supabase.com/dashboard/project/wqtpckrjyymaylzccuzf/sql/new). Paste the entire contents of [schema.sql](schema.sql) and click **Run**. The script also works on a database that has the original Cookie Club schema. It keeps existing reservations and leaves closed times closed if you run it again.
-2. In **Authentication → Users**, add a user with the email `cookie-admin@example.com` and the pickup admin password. Enable **Auto Confirm User**. For a different email, use that address in the SQL below and set `COOKIE_ADMIN_EMAIL` on Vercel.
+2. In **Authentication → Users**, add a user with the email `cookie-admin@example.com` and the admin password. Enable **Auto Confirm User**. For a different email, use that address in the SQL below and set `COOKIE_ADMIN_EMAIL` on Vercel.
 3. Run this in the SQL Editor to give the user admin access.
 
    ```sql
@@ -17,7 +17,9 @@ Friends can reserve one 15-minute pickup window per slot. The password-only admi
 
 The site signs in to Supabase Auth from the Vercel Function. Put the password in Supabase Auth only. The site uses a short-lived, HTTP-only session cookie. The password and guest details stay out of the public files.
 
-## Pickup schedule
+On an existing deployment, run [delivery-migration.sql](delivery-migration.sql) before deploying the delivery version. It adds the delivery booking function without changing existing reservations or availability. Once the new site is live, run [enable-delivery.sql](enable-delivery.sql) to retire the old booking function.
+
+## Delivery schedule
 
 All times are Eastern. Each closing time is the end of the final window.
 
@@ -29,7 +31,9 @@ All times are Eastern. Each closing time is the end of the final window.
 | Wednesday, Dec 9, 2026 | 5–10 PM |
 | Thursday, Dec 10, 2026 | 11 AM–10 PM |
 
-To change the schedule, open **Admin → Edit availability**. Enter a date and a range to open or close, or toggle one unbooked window in the list. Closing a range keeps existing reservations. If you cancel a reservation, its window becomes bookable again if it’s still open and in the future.
+For help on either page, click **?** in the navigation.
+
+To change the schedule, open the [live admin dashboard](https://alex-cookie-booking.vercel.app/#admin), sign in, and go to **Edit availability**. Enter a date and a range to open or close, or toggle one unbooked window in the list. Closing a range keeps existing reservations. If you cancel a reservation, its window becomes bookable again if it’s still open and in the future.
 
 ## Run locally
 

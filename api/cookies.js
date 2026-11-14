@@ -79,7 +79,7 @@ export async function handleCookies(request) {
         return rpcResponse(await rpc('cookie_admin_overview', {}, token), 'Couldn’t load the dashboard. Try again.');
       }
       const result = await rpc('available_cookie_slots');
-      return result.ok ? json(result.data) : json({ message: 'Couldn’t load pickup times. Refresh to try again.' }, 503);
+      return result.ok ? json(result.data) : json({ message: 'Couldn’t load delivery times. Refresh to try again.' }, 503);
     }
     if (request.method !== 'POST') return json({ message: 'Method unavailable.' }, 405);
 
@@ -113,11 +113,16 @@ export async function handleCookies(request) {
       }
       case 'book': {
         if (!Number.isSafeInteger(input.slot) || typeof input.name !== 'string' || typeof input.notes !== 'string') {
-          return json({ message: 'Check your name, notes and pickup time.' }, 400);
+          return json({ message: 'Check your name, notes and delivery time.' }, 400);
         }
-        return rpcResponse(await rpc('book_cookie_slot', {
-          p_slot_id: input.slot, p_name: input.name, p_notes: input.notes
-        }), 'Couldn’t reserve that time. Check the calendar and try again.');
+        const address = typeof input.address === 'string' ? input.address.trim() : '';
+        if (address.length < 3 || address.length > 240) {
+          return json({ message: 'Enter a delivery address or location.' }, 400);
+        }
+        const result = await rpc('book_cookie_delivery', {
+          p_slot_id: input.slot, p_name: input.name, p_location: address, p_notes: input.notes
+        });
+        return rpcResponse(result, 'Couldn’t reserve that delivery time. Check the calendar and try again.');
       }
     }
 
