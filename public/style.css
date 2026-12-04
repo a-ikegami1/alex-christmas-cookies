@@ -32,8 +32,9 @@ button:disabled { cursor: default; }
   display: grid;
   place-items: center;
   min-height: 545px;
-  padding: 8.5rem 1.4rem 3rem;
-  background: #fbe3f0 url("/assets/christmas-trees.png") center top / auto 105px repeat-x;
+  padding: 8.5rem 1.4rem;
+  background: url("/assets/christmas-trees.png") center top / auto 105px repeat-x,
+    url("/assets/christmas-trees.png") center bottom / auto 105px repeat-x, #fbe3f0;
 }
 .gift-tag {
   position: relative;
@@ -176,7 +177,7 @@ textarea { resize: vertical; }
   .wordmark { font-size: 1.95rem; max-width: 13rem; }
   .site-nav nav { gap: clamp(.45rem, 2.5vw, .9rem); }
   .site-nav nav a { font-size: .8rem; }
-  .hero { min-height: 435px; padding-top: 7rem; background-size: auto 85px; }
+  .hero { min-height: 435px; padding-block: 7rem; background-size: auto 85px, auto 85px; }
   .delivery { padding: 2.5rem .95rem; }
   .schedule, .booking-fields { grid-template-columns: 1fr; }
   h2 { font-size: 3.6rem; }
