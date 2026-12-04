@@ -220,8 +220,7 @@ drop function if exists public.book_cookie_slot(bigint,text,text,text);
 insert into public.slots (starts_at)
 select slot
 from (values
-  ('2026-12-06 11:00'::timestamp, '2026-12-06 22:00'::timestamp),
-  ('2026-12-07 17:00', '2026-12-07 22:00'),
+  ('2026-12-07 17:00'::timestamp, '2026-12-07 22:00'::timestamp),
   ('2026-12-08 17:00', '2026-12-08 22:00'),
   ('2026-12-09 17:00', '2026-12-09 22:00'),
   ('2026-12-10 11:00', '2026-12-10 22:00')

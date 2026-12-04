@@ -79,7 +79,12 @@ export async function handleCookies(request) {
         return rpcResponse(await rpc('cookie_admin_overview', {}, token), 'Couldn’t load the dashboard. Try again.');
       }
       const result = await rpc('available_cookie_slots');
-      return result.ok ? json(result.data) : json({ message: 'Couldn’t load delivery times. Refresh to try again.' }, 503);
+      return result.ok
+        ? json(result.data.filter(slot => {
+            const start = new Date(slot.starts_at);
+            return start < new Date('2026-12-06T05:00:00Z') || start >= new Date('2026-12-07T05:00:00Z');
+          }))
+        : json({ message: 'Couldn’t load delivery times. Refresh to try again.' }, 503);
     }
     if (request.method !== 'POST') return json({ message: 'Method unavailable.' }, 405);
 

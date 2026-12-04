@@ -25,7 +25,6 @@ All times are Eastern. Each closing time is the end of the final window.
 
 | Date | Hours |
 | --- | --- |
-| Sunday, Dec 6, 2026 | 11 AM–10 PM |
 | Monday, Dec 7, 2026 | 5–10 PM |
 | Tuesday, Dec 8, 2026 | 5–10 PM |
 | Wednesday, Dec 9, 2026 | 5–10 PM |

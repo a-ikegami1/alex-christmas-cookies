@@ -32,8 +32,8 @@ button:disabled { cursor: default; }
   display: grid;
   place-items: center;
   min-height: 545px;
-  padding: 3rem 1.4rem;
-  background: linear-gradient(110deg, #5d3b3b16, #fbe6dd13), url("/assets/gift-wrap.jpg") 50% 46% / cover;
+  padding: 8.5rem 1.4rem 3rem;
+  background: #fbe3f0 url("/assets/christmas-trees.png") center top / auto 105px repeat-x;
 }
 .gift-tag {
   position: relative;
@@ -136,7 +136,7 @@ textarea { resize: vertical; }
 }
 #confirmed-time { margin: 1rem 0 .25rem; }
 #confirmed-address { margin: 0 0 1.25rem; font-weight: 700; }
-.village { height: 190px; background: linear-gradient(#fff9f220, #fff9f200), url("/assets/winter-village.jpg") 50% 74% / cover; border-block: 5px solid var(--paper); }
+.village { height: 150px; background: #8c3233 url("/assets/christmas-village.png") center / auto 100% repeat-x; border-block: 5px solid var(--paper); }
 .site-footer { display: flex; justify-content: center; padding: 1.65rem; color: var(--berry); text-align: center; }
 .admin { max-width: 920px; margin: auto; padding: 3rem 1.4rem; min-height: 65vh; }
 .login { max-width: 365px; margin: auto; display: grid; gap: 1rem; }
@@ -176,12 +176,12 @@ textarea { resize: vertical; }
   .wordmark { font-size: 1.95rem; max-width: 13rem; }
   .site-nav nav { gap: clamp(.45rem, 2.5vw, .9rem); }
   .site-nav nav a { font-size: .8rem; }
-  .hero { min-height: 435px; background-position: center; }
+  .hero { min-height: 435px; padding-top: 7rem; background-size: auto 85px; }
   .delivery { padding: 2.5rem .95rem; }
   .schedule, .booking-fields { grid-template-columns: 1fr; }
   h2 { font-size: 3.6rem; }
   .calendar-card, .time-card { padding: .8rem; }
-  .village { height: 135px; }
+  .village { height: 110px; }
 }
 @media (max-width: 380px) {
   .site-nav .wordmark { max-width: 9rem; }
